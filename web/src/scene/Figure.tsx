@@ -27,7 +27,8 @@ const CAM = {
 }
 
 // Head-follows-cursor: the head turns toward a point on the cursor's view ray, clamped.
-const HEAD = { maxYaw: 22, maxPitch: 10, ease: 0.06 }
+// Asymmetric yaw: turning toward screen-right exposes a crease in the AI texture's right cheek.
+const HEAD = { minYaw: -18, maxYaw: 8, maxPitch: 8, ease: 0.06 }
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
@@ -167,7 +168,7 @@ export default function Figure({
       t.ray.multiplyScalar(camera.position.distanceTo(t.pivot) * 0.5).add(camera.position).sub(t.pivot)
       yaw = Math.atan2(t.ray.x, t.ray.z)
       pitch = -Math.atan2(t.ray.y, Math.hypot(t.ray.x, t.ray.z))
-      yaw = THREE.MathUtils.clamp(yaw, -THREE.MathUtils.degToRad(HEAD.maxYaw), THREE.MathUtils.degToRad(HEAD.maxYaw))
+      yaw = THREE.MathUtils.clamp(yaw, THREE.MathUtils.degToRad(HEAD.minYaw), THREE.MathUtils.degToRad(HEAD.maxYaw))
       pitch = THREE.MathUtils.clamp(pitch, -THREE.MathUtils.degToRad(HEAD.maxPitch), THREE.MathUtils.degToRad(HEAD.maxPitch))
     }
     const k = 1 - Math.pow(HEAD.ease, dt)

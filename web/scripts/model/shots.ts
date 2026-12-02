@@ -30,26 +30,27 @@ const NODE_SHOTS: Omit<Shot, 'frame'>[] = [
   // 1 · education: three-quarter from the right, figure on the left third
   { azimuth: 30, elevation: 5, distance: 1.6, target: EYES, screen: [-0.38, 0.15] },
   // 2 · first internship: low angle from the left
-  { azimuth: -32, elevation: -6, distance: 1.5, target: MOUTH, screen: [-0.36, 0.1] },
+  { azimuth: -28, elevation: -6, distance: 1.5, target: MOUTH, screen: [-0.36, 0.1] },
   // 3 · building in public: high side angle along the jaw and headphones
   { azimuth: 50, elevation: 14, distance: 1.35, target: JAW, screen: [-0.34, 0.05] },
-  // 4 · current role: close-up
-  { azimuth: -14, elevation: 2, distance: 1.05, target: EYES, screen: [-0.36, 0.05] },
+  // 4 · current role: close-up from the right (the AI texture has a crease on the figure's right
+  // cheek that shows in close-ups from the left)
+  { azimuth: 14, elevation: 1, distance: 1.05, target: EYES, screen: [-0.36, 0.05] },
   // 5 · now: settle back, slightly wider
-  { azimuth: 18, elevation: 4, distance: 1.9, target: EYES, screen: [-0.34, 0.15] },
+  { azimuth: 22, elevation: 4, distance: 1.9, target: EYES, screen: [-0.34, 0.15] },
 ]
 
 const HERO: Omit<Shot, 'frame'> = { azimuth: 0, elevation: 4, distance: 2.1, target: EYES, screen: [0, 0.26] }
 
 const WORKS_ENTER: Omit<Shot, 'frame'> = {
-  azimuth: -6,
+  azimuth: 6,
   elevation: 10,
   distance: 2.6,
   target: CHEST,
   screen: [0.25, 0.2],
 }
 const WORKS_END: Omit<Shot, 'frame'> = {
-  azimuth: -24,
+  azimuth: 20,
   elevation: 12,
   distance: 2.8,
   target: CHEST,

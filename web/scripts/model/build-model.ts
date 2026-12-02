@@ -130,7 +130,9 @@ async function main(): Promise<void> {
   prim.setAttribute('NORMAL', doc.createAccessor('figure_normal').setType('VEC3').setArray(normals).setBuffer(buffer))
 
   const material = prim.getMaterial()!
-  material.setName('figure').setMetallicFactor(0).setRoughnessFactor(0.78).setDoubleSided(false)
+  // Double-sided: the AI mesh has open cavities around the eyes; with back faces culled you can
+  // see through them into the head from low or side angles.
+  material.setName('figure').setMetallicFactor(0).setRoughnessFactor(0.78).setDoubleSided(true)
   reencodeTexture(doc)
 
   scene.addChild(doc.createNode('neck').setTranslation(NECK))
