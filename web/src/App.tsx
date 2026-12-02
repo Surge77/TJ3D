@@ -7,6 +7,7 @@ import NoiseOverlay from './ui/NoiseOverlay'
 import Resume from './ui/Resume'
 import Works from './ui/Works'
 import LoadingScreen from './ui/LoadingScreen'
+import CornerNav from './ui/CornerNav'
 import { useStore } from './store'
 import { PROFILE } from './data/profile'
 
@@ -107,11 +108,11 @@ export default function App() {
           <span className="hm-name">{PROFILE.name}</span>
           <span>{PROFILE.role}</span>
         </div>
-        <div className="hero-meta hm-tr">{PROFILE.year}</div>
         <div className="hero-meta hm-bl">{PROFILE.motto}</div>
         <div className="hero-meta hm-right">{PROFILE.location}</div>
       </motion.div>
 
+      <CornerNav />
       <NoiseOverlay />
 
       <main className="content">

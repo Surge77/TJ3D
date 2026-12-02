@@ -10,7 +10,6 @@ export const PROFILE = {
   name: 'Tejas Deshmane',
   role: 'Software Engineer · AI/ML',
   location: 'Based in Pune, India',
-  year: 'Portfolio — 2026',
   motto: 'Build · Measure · Ship',
   hero: {
     title: 'About Tejas',
