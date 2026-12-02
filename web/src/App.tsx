@@ -21,24 +21,20 @@ function Backdrop() {
   )
 }
 
-function Hero({ cueOpacity }: { cueOpacity: MotionValue<number> }) {
+function Hero({ scrollY, cueOpacity }: { scrollY: MotionValue<number>; cueOpacity: MotionValue<number> }) {
   const { title, paragraphs } = PROFILE.hero
-  const aboutRef = useRef(null)
-  // Starts when the About block's top reaches 60% of the viewport, ends at the top.
-  const { scrollYProgress } = useScroll({
-    target: aboutRef,
-    offset: ['start 0.6', 'start start'],
-  })
-  // Fully faded by the time the block's top is ~30vh from the top (progress 0.5).
-  const blur = useTransform(scrollYProgress, [0, 0.5], ['blur(0px)', 'blur(16px)'])
-  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0])
+  // Driven by page scroll, not the block's position: on short viewports the block already sits
+  // above 60% of the screen at load, and position-based progress started it half-faded.
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 800
+  const blur = useTransform(scrollY, [0, vh * 0.35], ['blur(0px)', 'blur(16px)'])
+  const opacity = useTransform(scrollY, [0, vh * 0.35], [1, 0])
   // Parallax: the title rises faster and tracks out; the body rises slower.
-  const titleY = useTransform(scrollYProgress, [0, 1], [0, -96])
-  const bodyY = useTransform(scrollYProgress, [0, 1], [0, -52])
-  const titleSpacing = useTransform(scrollYProgress, [0, 1], ['0.01em', '0.42em'])
+  const titleY = useTransform(scrollY, [0, vh * 0.6], [0, -96])
+  const bodyY = useTransform(scrollY, [0, vh * 0.6], [0, -52])
+  const titleSpacing = useTransform(scrollY, [0, vh * 0.6], ['0.01em', '0.42em'])
   return (
     <section className="hero">
-      <motion.div className="about" ref={aboutRef} style={{ filter: blur, opacity }}>
+      <motion.div className="about" style={{ filter: blur, opacity }}>
         <div className="about-intro">
           <motion.h1 className="about-title" style={{ y: titleY, letterSpacing: titleSpacing }}>
             {title}
@@ -119,7 +115,7 @@ export default function App() {
       <NoiseOverlay />
 
       <main className="content">
-        <Hero cueOpacity={cueOpacity} />
+        <Hero scrollY={scrollY} cueOpacity={cueOpacity} />
         <Resume />
         <Works innerRef={worksRef} />
       </main>
