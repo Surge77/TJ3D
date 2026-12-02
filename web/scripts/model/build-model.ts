@@ -3,7 +3,7 @@
 //   npm run build:model        (needs ffmpeg on PATH for the texture re-encode)
 //
 // Steps: normalise the mesh (base at y=0, centred, FIGURE_HEIGHT tall) → seam-free smooth normals
-// → matte material → JPEG texture → `neck` pivot (shots.ts) → glTF camera + `CameraAction` clip sampled from
+// → matte material → 2× sharpened JPEG texture → `neck` pivot (shots.ts) → glTF camera + `CameraAction` clip sampled from
 // shots.ts → focus-* anchors → meshopt compression.
 
 import { spawnSync } from 'node:child_process'
@@ -24,6 +24,9 @@ const here = dirname(fileURLToPath(import.meta.url))
 const SRC = resolve(here, '../../../model-src/figure_raw.glb')
 const OUT = resolve(here, '../../public/models/me.glb')
 const JPEG_QUALITY = '3' // ffmpeg -q:v, 2 = best … 31 = worst
+// The face sits on small UV islands, so close-ups magnify it ~5×. Upscaling 2× with Lanczos and
+// a mild unsharp mask keeps edges (brows, eyes, lips) crisp instead of bilinear-soft.
+const TEXTURE_FILTER = 'scale=iw*2:ih*2:flags=lanczos,unsharp=5:5:0.7:5:5:0'
 
 function figureNode(doc: Document): Node {
   const nodes = doc.getRoot().listNodes().filter((n) => n.getMesh())
@@ -52,7 +55,7 @@ function reencodeTexture(doc: Document): void {
       const src = join(dir, 'in.png')
       const dst = join(dir, 'out.jpg')
       writeFileSync(src, image)
-      const r = spawnSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', src, '-q:v', JPEG_QUALITY, dst])
+      const r = spawnSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', src, '-vf', TEXTURE_FILTER, '-q:v', JPEG_QUALITY, dst])
       if (r.status !== 0) throw new Error(`ffmpeg failed: ${r.stderr?.toString() || r.error}`)
       tex.setImage(new Uint8Array(readFileSync(dst))).setMimeType('image/jpeg').setURI('figure.jpg')
     } finally {

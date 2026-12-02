@@ -32,13 +32,13 @@ export const NECK: Vec3 = [0, 0.215, -0.01]
 // different part of the face (and its stickers), with heavy depth of field.
 const NODE_SHOTS: Omit<Shot, 'frame'>[] = [
   // 1 · education: three-quarter from the right on the left cheek
-  { azimuth: 34, elevation: 4, distance: 0.62, target: LEFT_CHEEK, screen: [-0.32, 0.05] },
+  { azimuth: 34, elevation: 4, distance: 0.74, target: LEFT_CHEEK, screen: [-0.32, 0.05] },
   // 2 · first internship: low angle across the face from the left
-  { azimuth: -26, elevation: -8, distance: 0.6, target: RIGHT_CHEEK, screen: [-0.3, 0.1] },
+  { azimuth: -26, elevation: -8, distance: 0.72, target: RIGHT_CHEEK, screen: [-0.3, 0.1] },
   // 3 · building in public: high angle on the forehead
-  { azimuth: 18, elevation: 16, distance: 0.58, target: FOREHEAD, screen: [-0.3, 0.0] },
+  { azimuth: 18, elevation: 16, distance: 0.7, target: FOREHEAD, screen: [-0.3, 0.0] },
   // 4 · current role: frontal, very close on the eyes
-  { azimuth: -6, elevation: 2, distance: 0.5, target: EYES, screen: [-0.3, 0.0] },
+  { azimuth: -6, elevation: 2, distance: 0.68, target: EYES, screen: [-0.3, 0.0] },
   // 5 · now: pull back to head and shoulders
   { azimuth: 24, elevation: 3, distance: 1.05, target: EYES, screen: [-0.34, 0.1] },
 ]
