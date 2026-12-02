@@ -1,0 +1,25 @@
+# NOTICE
+
+## Code
+
+MIT (see LICENSE). The scroll-driven scene engine is derived from
+https://github.com/dayinji/sen-3d-resume by Sen Zheng (SEN), also MIT. None of that project's
+personal content (name, likeness, character model, résumé, work write-ups, logos, images) is
+included here.
+
+## Personal content (not covered by MIT)
+
+Tejas Deshmane's name, résumé text and project write-ups (`web/src/data/profile.ts`,
+`web/src/data/resume.ts`, `web/src/content/works/*.md`) and the project screenshots in
+`web/public/works/`. Replace them with your own if you reuse this code.
+
+## Third-party assets
+
+| Asset | Source | Licence |
+| --- | --- | --- |
+| `web/public/textures/env.hdr` | Poly Haven, "Studio Small 09" (1k) | CC0 |
+| Fonts (Mansalva, Cormorant Upright) | Google Fonts, loaded at runtime | SIL Open Font License |
+| `model-src/concept.webp` | Generated with FLUX.1-schnell | Apache-2.0 model; generated image |
+| `model-src/figure_raw.glb`, `web/public/models/me.glb` | Generated from the concept with TRELLIS | MIT model; generated mesh |
+
+The figure is a generated stand-in character, not a likeness of a real person.
