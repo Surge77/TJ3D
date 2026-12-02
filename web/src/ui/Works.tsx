@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type Ref } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type Ref } from 'react'
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
 import { SECTION_COVERS, WORKS_COPY, WORK_SECTIONS, type WorkListItem, type WorkSection } from '../data/works'
-import WorkDetail from './WorkDetail'
+// The write-up dialog pulls in react-markdown; load it on first open instead of up front.
+const WorkDetail = lazy(() => import('./WorkDetail'))
 
 // One list row: project name left, meta right, hairline between rows; opens the write-up.
 function WorkLine({ item, onOpen }: { item: WorkListItem; onOpen: (item: WorkListItem) => void }) {
@@ -113,9 +114,11 @@ export default function Works({ innerRef }: { innerRef: Ref<HTMLElement> }) {
         </div>
       </div>
 
-      <AnimatePresence>
-        {active && <WorkDetail key={active.slug} item={active} onClose={() => setActive(null)} />}
-      </AnimatePresence>
+      <Suspense fallback={null}>
+        <AnimatePresence>
+          {active && <WorkDetail key={active.slug} item={active} onClose={() => setActive(null)} />}
+        </AnimatePresence>
+      </Suspense>
     </section>
   )
 }

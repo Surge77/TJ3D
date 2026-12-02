@@ -6,4 +6,16 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   server: { host: true, port: 5173 },
+  build: {
+    // three.js and the R3F stack change rarely; separate chunks stay cached across deploys.
+    chunkSizeWarningLimit: 800,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          three: ['three'],
+          r3f: ['@react-three/fiber', '@react-three/drei', '@react-three/postprocessing'],
+        },
+      },
+    },
+  },
 })
