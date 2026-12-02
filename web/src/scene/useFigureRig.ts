@@ -3,6 +3,7 @@ import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { FOCUS_POINTS, FRAMES_PER_NODE } from '../data/focusPoints'
 import { assetUrl } from '../data/assets'
+import { buildStickers } from './stickers'
 import { applyHeadTurn, createHeadTurnDepthMaterial, headTurnUniformsForMesh, type HeadTurnUniforms } from './headTurn'
 
 export const MODEL_URL = assetUrl('models/me.glb')
@@ -64,6 +65,7 @@ export function useFigureRig(): FigureRig {
       head = headTurnUniformsForMesh(mesh, headAim)
       applyHeadTurn(mesh.material as THREE.Material, head)
       mesh.customDepthMaterial = createHeadTurnDepthMaterial(head)
+      for (const sticker of buildStickers(mesh, headAim, head)) model.add(sticker)
     }
 
     const camClip = animations.find((c) => c.name === 'CameraAction')
