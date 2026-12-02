@@ -3,7 +3,7 @@ import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { FOCUS_POINTS, FRAMES_PER_NODE } from '../data/focusPoints'
 import { assetUrl } from '../data/assets'
-import { applyHeadTurn, createHeadTurnUniforms, type HeadTurnUniforms } from './headTurn'
+import { applyHeadTurn, createHeadTurnDepthMaterial, createHeadTurnUniforms, type HeadTurnUniforms } from './headTurn'
 
 export const MODEL_URL = assetUrl('models/me.glb')
 export const FPS = 24
@@ -40,8 +40,10 @@ export function useFigureRig(): FigureRig {
     const byName: Record<string, THREE.Object3D> = {}
     model.traverse((o: any) => {
       if (o.isMesh) {
+        // Casts onto the plinth but doesn't self-shadow: hard nose/brow shadows from the key
+        // light streak across the face when the head turns.
         o.castShadow = true
-        o.receiveShadow = true
+        o.receiveShadow = false
         if (o.name === 'figure') figure = o
       }
       if (o.isCamera) glbCam = o
@@ -59,6 +61,7 @@ export function useFigureRig(): FigureRig {
       mesh.material = (mesh.material as THREE.Material).clone()
       head = createHeadTurnUniforms((neck as THREE.Object3D).position)
       applyHeadTurn(mesh.material as THREE.Material, head)
+      mesh.customDepthMaterial = createHeadTurnDepthMaterial(head)
     }
 
     const camClip = animations.find((c) => c.name === 'CameraAction')

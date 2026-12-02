@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { applyHeadTurn, createHeadTurnUniforms, headWeight } from './headTurn'
+import { applyHeadTurn, createHeadTurnDepthMaterial, createHeadTurnUniforms, headWeight } from './headTurn'
 
 describe('headWeight', () => {
   it('is 0 below the neck band, 1 above it, and 0.5 at the pivot', () => {
@@ -22,11 +22,16 @@ describe('applyHeadTurn', () => {
     }
     material.onBeforeCompile(shader as any, undefined as any)
     expect(shader.uniforms.uHeadYaw).toBe(uniforms.uHeadYaw)
-    expect(shader.vertexShader).toContain('mat3 headR = headRotation(position);')
-    expect(shader.vertexShader).toContain('objectNormal = headR * objectNormal;')
-    expect(shader.vertexShader).toContain('transformed = uHeadPivot + headR * (transformed - uHeadPivot);')
-    // headR is declared before it is used for positions.
-    expect(shader.vertexShader.indexOf('mat3 headR')).toBeLessThan(shader.vertexShader.indexOf('transformed = uHeadPivot'))
+    expect(shader.vertexShader).toContain('objectNormal = headRotation(position) * objectNormal;')
+    expect(shader.vertexShader).toContain('transformed = uHeadPivot + headRotation(position) * (transformed - uHeadPivot);')
+  })
+
+  it('patches positions even when the shader has no normal chunk (shadow depth pass)', () => {
+    const depth = createHeadTurnDepthMaterial(createHeadTurnUniforms(new THREE.Vector3()))
+    const shader = { uniforms: {}, vertexShader: 'void main() {\n#include <begin_vertex>\n}', fragmentShader: '' }
+    depth.onBeforeCompile(shader as any, undefined as any)
+    expect(shader.vertexShader).toContain('transformed = uHeadPivot + headRotation(position)')
+    expect(shader.vertexShader).not.toContain('objectNormal')
   })
 
   it('copies the pivot instead of aliasing it', () => {

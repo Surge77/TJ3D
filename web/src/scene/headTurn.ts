@@ -41,20 +41,31 @@ mat3 headRotation(vec3 p) {
 }
 `
 
-/** Patches a standard material's vertex shader; returns the uniforms to drive per frame. */
+/**
+ * Patches a material's vertex shader with the head turn. Each chunk calls headRotation itself
+ * because some shaders (MeshDepthMaterial, used for shadows) only include the normal chunk when
+ * a displacement map is set, so the position chunk must not depend on it.
+ */
 export function applyHeadTurn(material: THREE.Material, uniforms: HeadTurnUniforms): void {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
     shader.vertexShader = HEADER + shader.vertexShader
       .replace(
         '#include <beginnormal_vertex>',
-        '#include <beginnormal_vertex>\nmat3 headR = headRotation(position);\nobjectNormal = headR * objectNormal;',
+        '#include <beginnormal_vertex>\nobjectNormal = headRotation(position) * objectNormal;',
       )
       .replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\ntransformed = uHeadPivot + headR * (transformed - uHeadPivot);',
+        '#include <begin_vertex>\ntransformed = uHeadPivot + headRotation(position) * (transformed - uHeadPivot);',
       )
   }
   material.customProgramCacheKey = () => 'head-turn'
   material.needsUpdate = true
+}
+
+/** Depth material for shadow maps with the same deformation, so shadows follow the head. */
+export function createHeadTurnDepthMaterial(uniforms: HeadTurnUniforms): THREE.MeshDepthMaterial {
+  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide })
+  applyHeadTurn(depth, uniforms)
+  return depth
 }
