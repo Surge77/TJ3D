@@ -34,10 +34,10 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  gap: clamp(26px, 5vh, 56px);
+  gap: clamp(18px, 3.5vh, 40px);
   width: var(--wk-card-w);
   height: 100%;
-  padding: clamp(56px, 11vh, 132px) clamp(40px, 5vw, 76px) clamp(40px, 7vh, 80px);
+  padding: clamp(48px, 9vh, 110px) clamp(40px, 5vw, 76px) clamp(56px, 9vh, 96px);
   border-left: 1px solid var(--line);
   background: var(--card);
   color: var(--ink);
@@ -52,7 +52,7 @@
   position: relative;
   flex: none;
   align-self: flex-end;
-  width: clamp(180px, 24vw, 280px);
+  width: clamp(160px, 18vw, 260px);
   margin-right: clamp(12px, 6%, 80px);
   aspect-ratio: 16 / 9;
   border-radius: 12px;
@@ -177,7 +177,7 @@
   justify-content: space-between;
   gap: clamp(16px, 4vw, 64px);
   width: 100%;
-  padding: clamp(14px, 2.2vh, 26px) 0;
+  padding: clamp(10px, 1.7vh, 22px) 0;
   border: none;
   background: none;
   color: inherit;
@@ -219,8 +219,8 @@
 }
 
 .wk-foot {
-  margin-top: clamp(32px, 5vh, 56px);
-  padding-top: clamp(20px, 3vh, 30px);
+  margin-top: clamp(18px, 3vh, 40px);
+  padding-top: clamp(14px, 2vh, 24px);
   border-top: 1px solid var(--line);
 }
 .wk-foot-line {
