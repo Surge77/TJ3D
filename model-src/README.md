@@ -23,3 +23,13 @@ set `HF_TOKEN` to use your account's quota, or leave it unset to use the anonymo
 TRELLIS settings used: seed 0, 12 + 12 sampling steps, `mesh_simplify` 0.95, texture 2048.
 
 The figure is a generated stand-in character, not a likeness of a real person.
+
+### Higher-fidelity option: TRELLIS.2
+
+`tools/gen_3d_v2.py` runs the `microsoft/TRELLIS.2` Space (1536³ voxels, 4096² texture), which
+gives a much sharper face than TRELLIS v1. It needs more ZeroGPU time than the free daily quota
+usually has left:
+
+```bash
+.venv/Scripts/python -I tools/gen_3d_v2.py out/concept_314.webp out 0 1536 300000 4096
+```
