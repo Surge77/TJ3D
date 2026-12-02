@@ -33,22 +33,15 @@ export function normalizeTransform(b: Bounds, height: number): { offset: [number
 }
 
 /**
- * Smooth vertex normals that ignore UV seams: faces are accumulated per *position* (quantised),
- * so vertices split only because their UVs differ still get one shared normal. AI-generated
- * meshes ship without normals and are full of UV seams, which otherwise show as hard creases.
+ * Groups vertices that share a position (quantised to `precision`). AI meshes split vertices
+ * along UV seams, so index-based adjacency misses neighbours that touch in space.
  */
-export function smoothNormalsByPosition(
-  positions: ArrayLike<number>,
-  indices: ArrayLike<number>,
-  precision = 1e-5,
-): Float32Array<ArrayBuffer> {
+export function positionGroups(positions: ArrayLike<number>, precision = 1e-5): { groupOf: Int32Array; count: number } {
   const vertexCount = positions.length / 3
-  const keyOf = (v: number) =>
-    `${Math.round(positions[v * 3] / precision)},${Math.round(positions[v * 3 + 1] / precision)},${Math.round(positions[v * 3 + 2] / precision)}`
   const groupOf = new Int32Array(vertexCount)
   const groups = new Map<string, number>()
   for (let v = 0; v < vertexCount; v++) {
-    const key = keyOf(v)
+    const key = `${Math.round(positions[v * 3] / precision)},${Math.round(positions[v * 3 + 1] / precision)},${Math.round(positions[v * 3 + 2] / precision)}`
     let g = groups.get(key)
     if (g === undefined) {
       g = groups.size
@@ -56,7 +49,22 @@ export function smoothNormalsByPosition(
     }
     groupOf[v] = g
   }
-  const acc = new Float64Array(groups.size * 3)
+  return { groupOf, count: groups.size }
+}
+
+/**
+ * Smooth vertex normals that ignore UV seams: faces are accumulated per *position*, so vertices
+ * split only because their UVs differ still get one shared normal. Needs consistent winding
+ * otherwise opposite face normals cancel.
+ */
+export function smoothNormalsByPosition(
+  positions: ArrayLike<number>,
+  indices: ArrayLike<number>,
+  precision = 1e-5,
+): Float32Array<ArrayBuffer> {
+  const vertexCount = positions.length / 3
+  const { groupOf, count } = positionGroups(positions, precision)
+  const acc = new Float64Array(count * 3)
   for (let i = 0; i < indices.length; i += 3) {
     const a = indices[i]
     const b = indices[i + 1]
