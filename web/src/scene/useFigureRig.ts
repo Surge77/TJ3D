@@ -8,6 +8,8 @@ import { applyHeadTurn, createHeadTurnDepthMaterial, headTurnUniformsForMesh, ty
 
 export const MODEL_URL = assetUrl('models/me.glb')
 export const FPS = 24
+/** Relief from the albedo; higher reads as more detail but turns skin grainy past ~1. */
+const FIGURE_BUMP = 0.6
 useGLTF.preload(MODEL_URL)
 
 export interface FigureRig {
@@ -61,6 +63,14 @@ export function useFigureRig(): FigureRig {
       // The material is cloned so the patched shader never leaks into the cached glTF.
       const mesh = figure as THREE.Mesh
       mesh.material = (mesh.material as THREE.Material).clone()
+      // Sharper texture at the grazing angles of the close-up shots.
+      const mat = mesh.material as THREE.MeshStandardMaterial
+      if (mat.map) {
+        mat.map.anisotropy = 8
+        // Albedo as a faint bump map: brows, beard and fabric folds catch the key light.
+        mat.bumpMap = mat.map
+        mat.bumpScale = FIGURE_BUMP
+      }
       headAim = (neck as THREE.Object3D).position.clone()
       head = headTurnUniformsForMesh(mesh, headAim)
       applyHeadTurn(mesh.material as THREE.Material, head)
