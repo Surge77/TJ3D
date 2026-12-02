@@ -11,8 +11,8 @@ const POST = {
   bloomThreshold: 0.85,
   wideBokeh: 5.5,
   wideRange: 1.2,
-  tightBokeh: 9.0,
-  tightRange: 0.12,
+  tightBokeh: 6.5,
+  tightRange: 0.22,
 }
 
 export default function PostFX({
