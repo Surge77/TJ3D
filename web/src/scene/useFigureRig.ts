@@ -3,7 +3,7 @@ import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { FOCUS_POINTS, FRAMES_PER_NODE } from '../data/focusPoints'
 import { assetUrl } from '../data/assets'
-import { applyHeadTurn, createHeadTurnDepthMaterial, createHeadTurnUniforms, type HeadTurnUniforms } from './headTurn'
+import { applyHeadTurn, createHeadTurnDepthMaterial, headTurnUniformsForMesh, type HeadTurnUniforms } from './headTurn'
 
 export const MODEL_URL = assetUrl('models/me.glb')
 export const FPS = 24
@@ -17,6 +17,8 @@ export interface FigureRig {
   points: (THREE.Object3D | null)[]
   works: THREE.Object3D | null
   head: HeadTurnUniforms | null
+  /** Neck pivot in model space (metres), for aiming the head. */
+  headAim: THREE.Vector3 | null
   totalFrames: number
   mixer: THREE.AnimationMixer
   /** One paused action per clip; the scene scrubs them by setting time each frame. */
@@ -40,10 +42,8 @@ export function useFigureRig(): FigureRig {
     const byName: Record<string, THREE.Object3D> = {}
     model.traverse((o: any) => {
       if (o.isMesh) {
-        // Casts onto the plinth but doesn't self-shadow: hard nose/brow shadows from the key
-        // light streak across the face when the head turns.
         o.castShadow = true
-        o.receiveShadow = false
+        o.receiveShadow = true
         if (o.name === 'figure') figure = o
       }
       if (o.isCamera) glbCam = o
@@ -55,11 +55,13 @@ export function useFigureRig(): FigureRig {
     const points = FOCUS_POINTS.map((n) => byName[n] || null)
 
     let head: HeadTurnUniforms | null = null
+    let headAim: THREE.Vector3 | null = null
     if (figure && neck) {
       // The material is cloned so the patched shader never leaks into the cached glTF.
       const mesh = figure as THREE.Mesh
       mesh.material = (mesh.material as THREE.Material).clone()
-      head = createHeadTurnUniforms((neck as THREE.Object3D).position)
+      headAim = (neck as THREE.Object3D).position.clone()
+      head = headTurnUniformsForMesh(mesh, headAim)
       applyHeadTurn(mesh.material as THREE.Material, head)
       mesh.customDepthMaterial = createHeadTurnDepthMaterial(head)
     }
@@ -87,6 +89,7 @@ export function useFigureRig(): FigureRig {
       points,
       works: works ?? points[points.length - 1],
       head,
+      headAim,
       totalFrames,
       mixer,
       actions,

@@ -33,9 +33,8 @@ const NODE_SHOTS: Omit<Shot, 'frame'>[] = [
   { azimuth: -28, elevation: -6, distance: 1.5, target: MOUTH, screen: [-0.36, 0.1] },
   // 3 · building in public: high side angle along the jaw and headphones
   { azimuth: 50, elevation: 14, distance: 1.35, target: JAW, screen: [-0.34, 0.05] },
-  // 4 · current role: close-up from the right (the AI texture has a crease on the figure's right
-  // cheek that shows in close-ups from the left)
-  { azimuth: 14, elevation: 1, distance: 1.05, target: EYES, screen: [-0.36, 0.05] },
+  // 4 · current role: close-up from the left
+  { azimuth: -14, elevation: 1, distance: 1.05, target: EYES, screen: [-0.36, 0.05] },
   // 5 · now: settle back, slightly wider
   { azimuth: 22, elevation: 4, distance: 1.9, target: EYES, screen: [-0.34, 0.15] },
 ]

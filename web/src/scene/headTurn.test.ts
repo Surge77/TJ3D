@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { applyHeadTurn, createHeadTurnDepthMaterial, createHeadTurnUniforms, headWeight } from './headTurn'
+import { applyHeadTurn, createHeadTurnDepthMaterial, createHeadTurnUniforms, headTurnUniformsForMesh, headWeight } from './headTurn'
 
 describe('headWeight', () => {
   it('is 0 below the neck band, 1 above it, and 0.5 at the pivot', () => {
@@ -39,5 +39,24 @@ describe('applyHeadTurn', () => {
     const uniforms = createHeadTurnUniforms(pivot)
     pivot.y = 9
     expect(uniforms.uHeadPivot.value.y).toBe(0.2)
+  })
+})
+
+describe('headTurnUniformsForMesh', () => {
+  it('converts the pivot and blend into a quantized mesh space', () => {
+    // meshopt-style dequantization transform: local [-1, 1] → metres via scale 0.31, offset +0.31.
+    const mesh = new THREE.Object3D()
+    mesh.position.set(0, 0.31, 0)
+    mesh.scale.setScalar(0.31)
+    const u = headTurnUniformsForMesh(mesh, new THREE.Vector3(0, 0.215, -0.01), 0.04)
+    expect(u.uHeadPivot.value.y).toBeCloseTo((0.215 - 0.31) / 0.31)
+    expect(u.uHeadPivot.value.z).toBeCloseTo(-0.01 / 0.31)
+    expect(u.uHeadBlend.value).toBeCloseTo(0.04 / 0.31)
+  })
+
+  it('is the identity for an untransformed mesh', () => {
+    const u = headTurnUniformsForMesh(new THREE.Object3D(), new THREE.Vector3(0, 0.2, 0), 0.05)
+    expect(u.uHeadPivot.value.y).toBeCloseTo(0.2)
+    expect(u.uHeadBlend.value).toBeCloseTo(0.05)
   })
 })

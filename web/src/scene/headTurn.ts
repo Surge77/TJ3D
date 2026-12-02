@@ -17,6 +17,19 @@ export function headWeight(y: number, neckY: number, blend: number): number {
   return t * t * (3 - 2 * t)
 }
 
+/**
+ * Uniforms for a mesh whose vertices may be stored in a different space than the scene.
+ * meshopt compression quantizes positions and moves the scale/offset onto the mesh node, so the
+ * shader's `position` is in that local space: the pivot and blend width (given in the model's
+ * metres) must be converted, or the bend lands in the wrong place (e.g. across the eyes).
+ */
+export function headTurnUniformsForMesh(mesh: THREE.Object3D, pivot: THREE.Vector3, blend = 0.04): HeadTurnUniforms {
+  mesh.updateWorldMatrix(true, false)
+  const local = mesh.worldToLocal(pivot.clone())
+  const scale = mesh.getWorldScale(new THREE.Vector3()).y
+  return createHeadTurnUniforms(local, blend / scale)
+}
+
 export function createHeadTurnUniforms(pivot: THREE.Vector3, blend = 0.04): HeadTurnUniforms {
   return {
     uHeadPivot: { value: pivot.clone() },
