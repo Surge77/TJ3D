@@ -1,0 +1,150 @@
+/* Tokens, reset, and the fixed layers stacked over the 3D canvas. */
+:root {
+  --ink: #f4f1ea;
+  --muted: rgba(244, 241, 234, 0.62);
+  --line: rgba(244, 241, 234, 0.14);
+  --accent: #ffd2ad; /* warm highlight: dots, active rows, links */
+  --brand: #c8643b; /* terracotta: loading ring, focus rings */
+  --night: #0b0d12; /* page background behind the canvas */
+  --card: rgba(16, 14, 14, 0.7);
+  --font-sans: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
+  --font-serif: 'Cormorant Upright', Georgia, serif;
+  --font-hand: 'Mansalva', 'Comic Sans MS', cursive;
+  font-family: var(--font-sans);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* No rubber-band bounce: it has to be on the root scroller to work everywhere. */
+  overscroll-behavior: none;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  background: var(--night);
+  color: var(--ink);
+}
+
+body {
+  overflow-x: hidden;
+  overscroll-behavior: none;
+}
+
+canvas {
+  display: block;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+
+/* Fixed 3D background; pointer events pass through so scroll and parallax never fight. */
+.scene-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.scene-bg canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Darkens only the right side (where the timeline sits), fading out to the left. */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    rgba(14, 10, 9, 0) 20%,
+    rgba(14, 10, 9, 0.75) 58%,
+    rgba(14, 10, 9, 1) 92%
+  );
+}
+
+/* Frosted right rail behind the timeline; only its left edge is feathered into the scene. */
+.glass-rail {
+  position: fixed;
+  top: -2px;
+  right: -2px;
+  bottom: -2px;
+  width: min(680px, 52vw);
+  z-index: 3;
+  pointer-events: none;
+  background: rgba(14, 10, 9, 0.14);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  -webkit-mask: linear-gradient(to right, transparent 0%, #000 46%);
+  mask: linear-gradient(to right, transparent 0%, #000 46%);
+}
+
+/* Darkens the scene as the works gallery arrives (above the canvas, below the content). */
+.stage-fog {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.content {
+  position: relative;
+  z-index: 10;
+}
+
+/* Film grain (see ui/NoiseOverlay.tsx). Oversized so the stepped shift never shows an edge. */
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 100;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.32;
+  animation: grainShift 1.4s steps(4) infinite;
+}
+
+@keyframes grainShift {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-4%, 3%);
+  }
+  50% {
+    transform: translate(3%, -4%);
+  }
+  75% {
+    transform: translate(-2%, 5%);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .grain {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Text runs full width on phones; a frosted half-screen would only smear the scene. */
+  .glass-rail {
+    display: none;
+  }
+}
