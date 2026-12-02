@@ -19,42 +19,36 @@ export const WORKS_FRAMES = 100
 
 // Landmarks measured off the hero render (plinth top y=0, hair top y=FIGURE_HEIGHT).
 const EYES: Vec3 = [0, 0.388, 0.12]
-const MOUTH: Vec3 = [0, 0.29, 0.14]
-const JAW: Vec3 = [0.05, 0.25, 0.1]
-const CHEST: Vec3 = [0, 0.1, 0.12]
+
+const LEFT_CHEEK: Vec3 = [0.055, 0.34, 0.13]
+const RIGHT_CHEEK: Vec3 = [-0.055, 0.34, 0.13]
+const FOREHEAD: Vec3 = [0, 0.45, 0.12]
+const HEAD_SIDE: Vec3 = [0, 0.38, 0.02]
 /** Head-turn pivot: just below the chin, at the centre of the neck. */
 export const NECK: Vec3 = [0, 0.215, -0.01]
 
 /** One shot per résumé entry, in order. Length must equal FOCUS_POINTS.length. */
+// Like the original: résumé stops are tight close-ups that fill the left of the frame, each on a
+// different part of the face (and its stickers), with heavy depth of field.
 const NODE_SHOTS: Omit<Shot, 'frame'>[] = [
-  // 1 · education: three-quarter from the right, figure on the left third
-  { azimuth: 30, elevation: 5, distance: 1.6, target: EYES, screen: [-0.38, 0.15] },
-  // 2 · first internship: low angle from the left
-  { azimuth: -28, elevation: -6, distance: 1.5, target: MOUTH, screen: [-0.36, 0.1] },
-  // 3 · building in public: high side angle along the jaw and headphones
-  { azimuth: 50, elevation: 14, distance: 1.35, target: JAW, screen: [-0.34, 0.05] },
-  // 4 · current role: close-up from the left
-  { azimuth: -14, elevation: 1, distance: 1.05, target: EYES, screen: [-0.36, 0.05] },
-  // 5 · now: settle back, slightly wider
-  { azimuth: 22, elevation: 4, distance: 1.9, target: EYES, screen: [-0.34, 0.15] },
+  // 1 · education: three-quarter from the right on the left cheek
+  { azimuth: 34, elevation: 4, distance: 0.62, target: LEFT_CHEEK, screen: [-0.32, 0.05] },
+  // 2 · first internship: low angle across the face from the left
+  { azimuth: -26, elevation: -8, distance: 0.6, target: RIGHT_CHEEK, screen: [-0.3, 0.1] },
+  // 3 · building in public: high angle on the forehead
+  { azimuth: 18, elevation: 16, distance: 0.58, target: FOREHEAD, screen: [-0.3, 0.0] },
+  // 4 · current role: frontal, very close on the eyes
+  { azimuth: -6, elevation: 2, distance: 0.5, target: EYES, screen: [-0.3, 0.0] },
+  // 5 · now: pull back to head and shoulders
+  { azimuth: 24, elevation: 3, distance: 1.05, target: EYES, screen: [-0.34, 0.1] },
 ]
 
-const HERO: Omit<Shot, 'frame'> = { azimuth: 0, elevation: 4, distance: 2.1, target: EYES, screen: [0, 0.26] }
+// Hero: the bust fills the frame, head near the top, chest leaving the bottom (as the original).
+const HERO: Omit<Shot, 'frame'> = { azimuth: 0, elevation: 2, distance: 1.45, target: EYES, screen: [0, 0.16] }
 
-const WORKS_ENTER: Omit<Shot, 'frame'> = {
-  azimuth: 6,
-  elevation: 10,
-  distance: 2.6,
-  target: CHEST,
-  screen: [0.25, 0.2],
-}
-const WORKS_END: Omit<Shot, 'frame'> = {
-  azimuth: 20,
-  elevation: 12,
-  distance: 2.8,
-  target: CHEST,
-  screen: [0.3, 0.2],
-}
+// Works: swing round to the profile, figure on the left, while the gallery slides in.
+const WORKS_ENTER: Omit<Shot, 'frame'> = { azimuth: 62, elevation: 4, distance: 1.25, target: HEAD_SIDE, screen: [-0.35, 0.1] }
+const WORKS_END: Omit<Shot, 'frame'> = { azimuth: 78, elevation: 6, distance: 1.4, target: HEAD_SIDE, screen: [-0.4, 0.1] }
 
 export function buildShots(nodeCount: number): Shot[] {
   if (nodeCount !== NODE_SHOTS.length) {
