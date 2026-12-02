@@ -1,0 +1,8 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+*.log
+
+# Local tool state
+.claude/
+.playwright-mcp/
