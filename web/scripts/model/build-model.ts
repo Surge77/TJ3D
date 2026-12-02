@@ -3,7 +3,7 @@
 //   npm run build:model        (needs ffmpeg on PATH for the texture re-encode)
 //
 // Steps: normalise the mesh (base at y=0, centred, FIGURE_HEIGHT tall) → seam-free smooth normals
-// → matte material → JPEG texture → `neck` pivot → glTF camera + `CameraAction` clip sampled from
+// → matte material → JPEG texture → `neck` pivot (shots.ts) → glTF camera + `CameraAction` clip sampled from
 // shots.ts → focus-* anchors → meshopt compression.
 
 import { spawnSync } from 'node:child_process'
@@ -17,8 +17,8 @@ import { meshopt, prune } from '@gltf-transform/functions'
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer'
 import { FOCUS_POINTS, FRAMES_PER_NODE } from '../../src/data/focusPoints.ts'
 import { FPS, samplePath, shotAt } from './camera-path.ts'
-import { bounds, neckHeight, normalizeTransform, smoothNormalsByPosition } from './mesh-utils.ts'
-import { ASPECT, FIGURE_HEIGHT, FOV, buildShots } from './shots.ts'
+import { bounds, normalizeTransform, smoothNormalsByPosition } from './mesh-utils.ts'
+import { ASPECT, FIGURE_HEIGHT, FOV, NECK, buildShots } from './shots.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const SRC = resolve(here, '../../../model-src/figure_raw.glb')
@@ -70,7 +70,7 @@ function addCamera(doc: Document, scene: Scene): void {
     .setType('perspective')
     .setYFov((FOV * Math.PI) / 180)
     .setZNear(0.03)
-    .setZFar(100)
+    .setZFar(500)
     .setAspectRatio(ASPECT)
   const node = doc.createNode('Camera').setCamera(camera)
   node.setTranslation(samples[0].position).setRotation(samples[0].quaternion)
@@ -133,9 +133,7 @@ async function main(): Promise<void> {
   material.setName('figure').setMetallicFactor(0).setRoughnessFactor(0.78).setDoubleSided(false)
   reencodeTexture(doc)
 
-  const positions = prim.getAttribute('POSITION')!.getArray()!
-  const neckY = neckHeight(positions, FIGURE_HEIGHT * 0.3, FIGURE_HEIGHT * 0.7)
-  scene.addChild(doc.createNode('neck').setTranslation([0, neckY, 0]))
+  scene.addChild(doc.createNode('neck').setTranslation(NECK))
 
   addCamera(doc, scene)
 
@@ -144,7 +142,7 @@ async function main(): Promise<void> {
   await doc.transform(prune({ keepLeaves: true }), meshopt({ encoder: MeshoptEncoder, level: 'medium' }))
   await io.write(OUT, doc)
   const kb = Math.round(readFileSync(OUT).byteLength / 1024)
-  console.log(`wrote ${OUT} (${kb} KB) · neck at y=${neckY.toFixed(3)} · ${FOCUS_POINTS.length} résumé shots`)
+  console.log(`wrote ${OUT} (${kb} KB) · ${FOCUS_POINTS.length} résumé shots`)
 }
 
 main().catch((err) => {

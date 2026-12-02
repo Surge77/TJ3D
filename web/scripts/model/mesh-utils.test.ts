@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bounds, neckHeight, normalizeTransform, smoothNormalsByPosition } from './mesh-utils.ts'
+import { bounds, normalizeTransform, smoothNormalsByPosition } from './mesh-utils.ts'
 
 describe('bounds', () => {
   it('finds min and max on every axis', () => {
@@ -39,20 +39,5 @@ describe('smoothNormalsByPosition', () => {
     expect([n[3], n[4], n[5]]).toEqual([n[9], n[10], n[11]]) // vertex 1 vs its duplicate 3
     expect([n[6], n[7], n[8]]).toEqual([n[12], n[13], n[14]]) // vertex 2 vs its duplicate 4
     expect(Math.hypot(n[3], n[4], n[5])).toBeCloseTo(1)
-  })
-})
-
-describe('neckHeight', () => {
-  it('returns the narrowest slice of an hourglass', () => {
-    const pts: number[] = []
-    for (let y = 0; y <= 1.0001; y += 0.01) {
-      const half = 0.2 + Math.abs(y - 0.6) // narrowest at y = 0.6
-      pts.push(-half, y, 0, half, y, 0)
-    }
-    expect(neckHeight(pts, 0.3, 0.9, 30)).toBeCloseTo(0.6, 1)
-  })
-
-  it('throws when the band is empty', () => {
-    expect(() => neckHeight([0, 5, 0], 0, 1)).toThrow()
   })
 })

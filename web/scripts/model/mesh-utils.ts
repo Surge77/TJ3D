@@ -85,32 +85,3 @@ export function smoothNormalsByPosition(
   }
   return out
 }
-
-/**
- * Height of the neck: the narrowest horizontal slice (by x-extent) within a height band.
- * Used as the pivot for the head-follows-cursor deformation.
- */
-export function neckHeight(positions: ArrayLike<number>, fromY: number, toY: number, slices = 40): number {
-  const minX = new Array(slices).fill(Infinity)
-  const maxX = new Array(slices).fill(-Infinity)
-  const step = (toY - fromY) / slices
-  for (let i = 0; i < positions.length; i += 3) {
-    const y = positions[i + 1]
-    if (y < fromY || y >= toY) continue
-    const s = Math.min(slices - 1, Math.floor((y - fromY) / step))
-    const x = positions[i]
-    if (x < minX[s]) minX[s] = x
-    if (x > maxX[s]) maxX[s] = x
-  }
-  let best = -1
-  let bestWidth = Infinity
-  for (let s = 0; s < slices; s++) {
-    const w = maxX[s] - minX[s]
-    if (Number.isFinite(w) && w < bestWidth) {
-      bestWidth = w
-      best = s
-    }
-  }
-  if (best < 0) throw new Error('no vertices in neck search band')
-  return fromY + (best + 0.5) * step
-}
