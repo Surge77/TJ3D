@@ -112,6 +112,8 @@ export default function App() {
         <div className="hero-meta hm-right">{PROFILE.location}</div>
       </motion.div>
 
+      {/* Text scrolls out of sight here instead of running under the corner buttons. */}
+      <motion.div className="nav-fade" style={{ opacity: railOpacity }} aria-hidden="true" />
       <CornerNav />
       <NoiseOverlay />
 

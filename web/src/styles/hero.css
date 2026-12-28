@@ -213,6 +213,27 @@
   align-items: center;
   gap: 8px;
 }
+/* Dark fade behind the corner buttons, above the page content. Phones: the full width. */
+.nav-fade {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 105;
+  width: min(680px, 52vw);
+  height: 92px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, #15100f 0%, #15100f 58%, rgba(21, 16, 15, 0) 100%);
+  -webkit-mask: linear-gradient(to right, transparent 0%, #000 30%);
+  mask: linear-gradient(to right, transparent 0%, #000 30%);
+}
+@media (max-width: 640px) {
+  .nav-fade {
+    width: 100%;
+    -webkit-mask: none;
+    mask: none;
+  }
+}
+
 .corner-icon,
 .corner-pill {
   display: inline-flex;

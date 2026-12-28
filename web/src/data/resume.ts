@@ -19,7 +19,7 @@ export const RESUME: ResumeEntry[] = [
     period: '2022 – 2026',
     place: 'Walchand Institute of Technology · Solapur',
     role: 'B.Tech, Electronics & Computer Engineering',
-    points: ['CGPA 8.8 / 10'],
+    points: ['CGPA 8.62 / 10'],
   },
   {
     period: 'Jan – Mar 2025',
